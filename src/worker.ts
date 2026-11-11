@@ -4,7 +4,11 @@
  * - 301 soft-404 crawl targets → home (fixes soft-200 on /404)
  * - 308 trailing-slash normalisation, but only for paths that resolve, so
  *   unknown URLs return a real 404 instead of a redirect hop
- * - X-Robots-Tag: noindex on every redirect so GSC logs no "Page with redirect" URLs
+ *
+ * Redirects are clean 3xx responses (no X-Robots-Tag). Putting noindex on
+ * redirects made Search Console report "Excluded by ‘noindex’ tag" for
+ * /index.html, www, and slash variants instead of allowing the canonical
+ * destinations to be treated as the indexed URLs.
  */
 const CANONICAL_HOST = 'desigrs.monster';
 const HAS_EXTENSION = /\.[A-Za-z0-9]+$/;
@@ -20,7 +24,6 @@ function redirectResponse(url: URL, status: number): Response {
     headers: {
       Location: target,
       'Cache-Control': 'public, max-age=86400',
-      'X-Robots-Tag': 'noindex, follow',
       Link: `<${target}>; rel="canonical"`,
     },
   });
